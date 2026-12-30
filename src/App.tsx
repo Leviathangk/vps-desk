@@ -88,10 +88,12 @@ export default function App() {
     height: 800,
     resizeMode: "original",
     fullscreen: false,
+    macOsFreeRdp: false,
   });
   const [rdpLaunching, setRdpLaunching] = useState(false);
   const [clipboardStatus, setClipboardStatus] = useState<RdpClipboardStatus | null>(null);
-  const clipboardHint = clipboardStatus && rdpClipboardHint(clipboardStatus, rdpPrefs.resizeMode);
+  const clipboardHint =
+    clipboardStatus && rdpClipboardHint(clipboardStatus, rdpPrefs.resizeMode, rdpPrefs.macOsFreeRdp);
   const [credModalAccount, setCredModalAccount] = useState<WorkAccountInfo | null>(null);
   const [rdpNotice, setRdpNotice] = useState<RdpLaunchOutcome | null>(null);
   const [showCredModal, setShowCredModal] = useState(false);
@@ -385,10 +387,10 @@ export default function App() {
     setRdpLaunching(true);
     try {
       const outcome = await api.openRemoteDesktop();
-      const account = await api.getWorkAccount().catch(() => null);
-      setCredModalAccount(account);
-      setRdpNotice(outcome);
       if (outcome.status === "missingClient" || !outcome.passwordInjected) {
+        const account = await api.getWorkAccount().catch(() => null);
+        setCredModalAccount(account);
+        setRdpNotice(outcome);
         setShowCredModal(true);
       } else {
         showNotice(`远程桌面已启动（隧道 ${outcome.localAddress}）`);

@@ -1,7 +1,12 @@
 import type { RdpClipboardStatus, RdpResizeMode } from "../types/api";
 
-export function rdpClipboardHint(status: RdpClipboardStatus, mode: RdpResizeMode): string | null {
+export function rdpClipboardHint(
+  status: RdpClipboardStatus,
+  mode: RdpResizeMode,
+  macOsFreeRdp = false,
+): string | null {
   if (status === "macOs") {
+    if (macOsFreeRdp) return null;
     return "如需双向复制，请在 Windows App 的资源共享提示中允许使用剪贴板。";
   }
   if (status === "windowsPolicyOff") {

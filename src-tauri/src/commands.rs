@@ -649,6 +649,11 @@ pub async fn open_remote_desktop(state: State<'_, AppState>) -> Result<RdpLaunch
     };
 
     let prefs = state.profiles.read_rdp_preferences();
+    #[cfg(target_os = "macos")]
+    if prefs.mac_os_free_rdp {
+        let fingerprint = session.xrdp_fingerprint().await?;
+        return crate::rdp::freerdp::launch(local_port, &creds, &prefs, &fingerprint).await;
+    }
     launch_remote_desktop(&state.data_dir, &profile_id, local_port, &creds, &prefs)
 }
 
@@ -755,6 +760,7 @@ mod tests {
             height: 200,
             resize_mode: RdpResizeMode::Original,
             fullscreen: false,
+            ..Default::default()
         };
         assert!(state.profiles.save_rdp_preferences(&bad).is_err());
         assert!(!state.has_active_tunnel_sync());

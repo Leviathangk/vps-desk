@@ -21,19 +21,34 @@ export function RdpSettingsModal({ initial, clipboardStatus, onSave, onClose }: 
   const [height, setHeight] = useState(initial.height);
   const [resizeMode, setResizeMode] = useState<RdpResizeMode>(initial.resizeMode);
   const [fullscreen, setFullscreen] = useState(initial.fullscreen);
-
-  const clipboardHint = clipboardStatus && rdpClipboardHint(clipboardStatus, resizeMode);
+  const [macOsFreeRdp, setMacOsFreeRdp] = useState(initial.macOsFreeRdp);
+  const clipboardHint = clipboardStatus && rdpClipboardHint(clipboardStatus, resizeMode, macOsFreeRdp);
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    onSave({ width, height, resizeMode, fullscreen });
+    onSave({ width, height, resizeMode, fullscreen, macOsFreeRdp });
   }
 
   return (
     <div className="modal-backdrop">
       <div className="modal-card">
-        <h3>远程桌面显示设置</h3>
+        <h3>远程桌面设置</h3>
         <form onSubmit={handleSubmit} className="modal-form">
+          {clipboardStatus === "macOs" && (
+            <label className="field">
+              <span>远程桌面客户端</span>
+              <select
+                value={macOsFreeRdp ? "freerdp" : "windowsApp"}
+                onChange={(e) => setMacOsFreeRdp(e.target.value === "freerdp")}
+              >
+                <option value="windowsApp">Windows App · 手动登录</option>
+                <option value="freerdp">FreeRDP · 自动登录工作账户</option>
+              </select>
+            </label>
+          )}
+          {clipboardStatus === "macOs" && macOsFreeRdp && (
+            <div className="inline-hint">安装 FreeRDP 的命令为 <code>brew install freerdp</code></div>
+          )}
           <label className="field">
             <span>分辨率</span>
             <select

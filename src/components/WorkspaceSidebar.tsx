@@ -165,7 +165,7 @@ export function WorkspaceSidebar({
               className="secondary-btn small"
               onClick={onOpenRdpSettings}
             >
-              分辨率设置
+              桌面设置
             </button>
             <button
               type="button"

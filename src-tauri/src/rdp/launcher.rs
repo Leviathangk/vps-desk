@@ -382,6 +382,7 @@ mod tests {
             height: 1080,
             resize_mode: RdpResizeMode::Dynamic,
             fullscreen: false,
+            ..Default::default()
         };
         let text = render_rdp_file(24567, "work", &prefs).unwrap();
         assert!(text.contains("full address:s:127.0.0.1:24567\r\n"));

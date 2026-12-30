@@ -475,6 +475,8 @@ pub struct RdpPreferences {
     pub height: u32,
     pub resize_mode: RdpResizeMode,
     pub fullscreen: bool,
+    #[serde(default)]
+    pub mac_os_free_rdp: bool,
 }
 
 impl Default for RdpPreferences {
@@ -484,6 +486,7 @@ impl Default for RdpPreferences {
             height: 800,
             resize_mode: RdpResizeMode::Original,
             fullscreen: false,
+            mac_os_free_rdp: false,
         }
     }
 }
@@ -526,6 +529,14 @@ mod tests {
         let json = serde_json::to_value(outcome).unwrap();
         assert_eq!(json["localAddress"], "127.0.0.1:24567");
         assert_eq!(json["passwordInjected"], true);
+    }
+
+    #[test]
+    fn rdp_preferences_without_client_keep_manual_macos_login() {
+        let old = r#"{"width":1440,"height":900,"resizeMode":"scale","fullscreen":true}"#;
+        let prefs: RdpPreferences = serde_json::from_str(old).unwrap();
+        assert_eq!(serde_json::to_value(&prefs).unwrap()["macOsFreeRdp"], false);
+        assert_eq!(prefs.width, 1440);
     }
 
     #[test]

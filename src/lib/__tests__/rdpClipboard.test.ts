@@ -18,6 +18,7 @@ describe("RDP clipboard guidance", () => {
   it("covers every Mac mode and gives client restrictions priority on Windows", () => {
     for (const mode of ["original", "scale", "dynamic"] as const) {
       expect(rdpClipboardHint("macOs", mode)).toContain("Windows App");
+      expect(rdpClipboardHint("macOs", mode, true)).toBeNull();
       expect(rdpClipboardHint("windowsPolicyOff", mode)).toContain("已禁用");
     }
   });

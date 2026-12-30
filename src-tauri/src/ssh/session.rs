@@ -398,6 +398,21 @@ impl SshSession {
             .ok_or_else(|| "服务器未返回有效的出口 IPv4。".to_string())
     }
 
+    #[cfg(target_os = "macos")]
+    pub async fn xrdp_fingerprint(&self) -> Result<String, String> {
+        // Read the public certificate over the authenticated SSH connection.
+        let out = Self::exec_raw(
+            &self.handle,
+            "openssl x509 -in /etc/xrdp/cert.pem -noout -fingerprint -sha256",
+            10,
+        )
+        .await?;
+        if out.exit_status != 0 {
+            return Err("无法读取 xrdp 证书，请检查 /etc/xrdp/cert.pem 或改用 Windows App。".into());
+        }
+        Ok(out.stdout)
+    }
+
     pub async fn account_info(&self) -> Result<WorkAccountInfo, String> {
         let val = self.request_agent("account_info", json!({}), false, 15).await?;
         serde_json::from_value(val).map_err(|e| format!("读取工作账户信息失败：{e}"))

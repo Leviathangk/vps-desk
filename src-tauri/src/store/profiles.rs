@@ -147,6 +147,7 @@ mod tests {
             height: 1080,
             resize_mode: RdpResizeMode::Dynamic,
             fullscreen: true,
+            mac_os_free_rdp: true,
         };
         store.save_rdp_preferences(&custom).unwrap();
         assert_eq!(store.read_rdp_preferences(), custom);
@@ -156,6 +157,7 @@ mod tests {
             height: 100,
             resize_mode: RdpResizeMode::Original,
             fullscreen: false,
+            ..Default::default()
         };
         assert!(store.save_rdp_preferences(&bad).is_err());
     }

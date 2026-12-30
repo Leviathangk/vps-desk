@@ -195,6 +195,7 @@ export interface RdpPreferences {
   height: number;
   resizeMode: RdpResizeMode;
   fullscreen: boolean;
+  macOsFreeRdp: boolean;
 }
 
 export type RdpLaunchOutcome =

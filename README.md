@@ -56,7 +56,9 @@
 
 ### 3. 一键安全远程桌面与本机 SSH 终端
 - **Windows**：自动建立 SSH 隧道（`127.0.0.1:<随机固定端口> → 127.0.0.1:3389`），通过 Win32 内存 API 写入会话级临时凭据并拉起 `mstsc.exe` 免输密码登录，退出后自动清理。
-- **macOS**：自动建立 SSH 隧道并拉起微软官方 `Windows App.app`（支持自动检测并给出 Mac App Store 安装入口与一键复制密码弹窗）。
+- **macOS**：默认通过 SSH 隧道打开微软 Windows App，保留安装入口和一键复制密码弹窗。
+  - 如需自动登录，先运行 `brew install freerdp`，在「桌面设置 → 远程桌面客户端」选「FreeRDP · 自动登录工作账户」并保存。此后点击「一键打开远程桌面」即可使用当前工作账户登录。切回 Windows App 可恢复手动登录。
+  - 自动登录使用 Homebrew 默认路径下的 `sdl-freerdp`（已测试 FreeRDP 3.35.1），仅通过标准输入传递密码。客户端通过 SSH 获取 `/etc/xrdp/cert.pem` 的 SHA-256 指纹，要求 xrdp 支持 TLS 和凭据登录。使用自定义证书路径或强制交互登录时请改用 Windows App。
 - **一键打开本机 SSH 终端**：Windows 自动调用 Windows Terminal / PowerShell，macOS 自动调用 Terminal.app。
 
 ---
